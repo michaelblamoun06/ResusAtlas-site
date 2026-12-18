@@ -18,7 +18,9 @@ try{
 }catch{}
 function display(html){
  try{localStorage.resus6=JSON.stringify(state)}catch{}
+ window.stopHeart?.()
  app.innerHTML=html
+ window.showHeart?.()
  window.scrollTo(0,0)
 }
 function select(key,title,list){
@@ -46,6 +48,10 @@ function nextCase(i,done){
  if(!done[id])return id
  }
 }
+function randomCase(){
+ const ids=visibleCases()
+ start(ids[Math.floor(Math.random()*ids.length)])
+}
 function home(){
  state.run=null
  const {level:l,mode,diff,topic}=state,t=tracks[l],done=state.scores[diff]
@@ -55,7 +61,8 @@ function home(){
  state.page=Math.max(0,Math.min(state.page,pages-1))
  const startIndex=state.page*10,completed=ids.filter(i=>done[i]).length
  const prev=Object.keys(state.previous||{}).length
- display(`<article class=hero><img src="cardia/assets/${l%2?'heart':'lungs'}.webp" alt=""><div class=tag>Level ${l+1} of 5 · ${levels[l]}</div><h1>${t[0]}</h1><p>${t[1]}</p></article>
+ display(`<article class=hero><div class=scene aria-hidden=true><div class=orbit></div><div class=orbit></div><svg viewBox="0 0 600 170"><path d="M0 95H74l10-9 10 9h20l11-35 15 83 13-120 12 72h30l14-15 15 15h157l12-9 11 9h20l11-35 15 83 13-120 12 72h30l14-15 15 15h66"/></svg><canvas id=heart></canvas></div>
+ <div class=tag>Level ${l+1} of 5 · ${levels[l]}</div><h1>${t[0].split(' ').slice(0,-1).join(' ')} <span>${t[0].split(' ').pop()}</span></h1><p>${t[1]}</p><button class=primary onclick="randomCase()"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><path stroke-linecap="round" stroke-width="3" d="M8 8h.1M12 12h.1M16 16h.1"/></svg>Random case</button></article>
  <div class=settings>${select('level','Learner level',levels)}${select('topic','Topic',topics())}${select('mode','Mode',modes)}${select('diff','Difficulty',difficulty)}</div>
  <p>${['Get coaching prompts and immediate feedback.','Get feedback after each scored answer.','Review your answers only at the end.'][mode]} ${diff?'Make an unscored first call, weigh more diagnoses and reason through a change in the case.':'Use the findings to identify the diagnosis and explain the key clues.'}</p>
  <div class=row id=case-list><h2>${topic?topics()[topic]:levels[l]} cases</h2><small>${difficulty[diff]} · ${count} / 200 this level · ${Object.keys(done).length.toLocaleString("en-US")} / 1,000 overall</small></div><progress max=${ids.length} value=${completed} aria-label="Progress in current selection"></progress>
