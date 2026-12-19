@@ -1,6 +1,6 @@
 // Cardia uses signed 16-bit coordinates in one shared anatomical space.
 (() => {
-let mesh
+let mesh,paused=false
 async function prepare(){
  const model=window.atlasMeshes['ref-heart']
  let data=await (await fetch('cardia/'+model.file)).arrayBuffer()
@@ -47,25 +47,62 @@ window.showHeart=async()=>{
  shader(gl.VERTEX_SHADER,`#version 300 es
  layout(location=0) in vec3 p;
  layout(location=1) in vec3 n;
- uniform float angle;
+ uniform vec4 pose;
+ uniform int band;
  out vec3 N,P;
+ out float arc;
+ mat2 spin(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
  void main(){
- float c=cos(angle),s=sin(angle);
- mat3 R=mat3(c,0,-s,0,1,0,s,0,c);
- N=R*normalize(n);P=R*p;
- gl_Position=vec4(P.xy*.87,-P.z*.55,1.);
+ arc=0.;
+ if(band==0){
+  P=p; N=normalize(n);
+  P.xz=spin(-pose.x)*P.xz;N.xz=spin(-pose.x)*N.xz;
+  P.xy=spin(.18)*P.xy;N.xy=spin(.18)*N.xy;
+ }else{
+  // Generate three coaxial tubes from a triangulated parametric grid.
+  int v=gl_VertexID/6,k=gl_VertexID%6;
+  float u=float(v/16+int(k==1||k==2||k==4))*6.2831853/256.;
+  float w=float(v%16+int(k==2||k>=4))*6.2831853/16.;
+  arc=u;
+  vec3 radial=vec3(cos(u),0.,sin(u));
+  N=radial*cos(w)+vec3(0.,sin(w),0.);
+  P=radial*(1.07+.055*float(band))+N*(band==2?.026:.006);
+  P.y+=.078*float(band-2);
+  mat2 tilt=spin(.31+.11*sin(pose.z));
+  P.yz=tilt*P.yz;N.yz=tilt*N.yz;
+  mat2 roll=spin(.47+.10*cos(pose.z)+pose.w*.3);
+  P.xy=roll*P.xy;N.xy=roll*N.xy;
+ }
+ P.yz=spin(pose.y)*P.yz;N.yz=spin(pose.y)*N.yz;
+ P.y+=.028*sin(2.*pose.z);
+ gl_Position=vec4(P.xy*.743,-P.z*.4,1.-P.z*.14);
  }`)
  shader(gl.FRAGMENT_SHADER,`#version 300 es
  precision highp float;
+ precision highp int;
  in vec3 N,P;
+ in float arc;
+ uniform int band;
+ uniform vec4 pose;
  out vec4 color;
  void main(){
  vec3 n=normalize(N);if(n.z<0.)n=-n;
- float edge=pow(1.-n.z,2.);
- float key=max(0.,dot(n,normalize(vec3(-.7,.85,.3))));
- float gloss=pow(max(0.,dot(n,normalize(vec3(-.45,.55,.82)))),16.);
- vec3 tint=mix(vec3(.48,.21,1.),vec3(.09,.86,1.),smoothstep(-.6,.7,P.x+.35*P.y));
- vec3 rgb=vec3(.055,.034,.24)+tint*(.25+.75*key+.42*max(0.,n.x)+edge)+gloss*.57+edge*.26;
+ vec3 r=reflect(normalize(vec3(P.xy*.14,-1.)),n);
+ float edge=pow(1.-n.z,2.3);
+ float sky=smoothstep(-.5,.95,r.y);
+ float softbox=smoothstep(.63,.91,dot(r,normalize(vec3(-.8,.7,.55))));
+ float strip=1.-smoothstep(.03,.16,abs(r.y-.34*r.x-.45));
+ float hot=smoothstep(.32,.98,r.x-.34*r.y);
+ vec3 fire=vec3(1.,.29,.047);
+ vec3 rgb=vec3(.045,.055,.07)+vec3(.55,.62,.7)*(sky*.7+softbox+.63*strip)+edge*.52;
+ rgb+=fire*(hot*1.35+.38*smoothstep(.2,.88,-n.y));
+ rgb*=clamp(.84+P.z*.35,.42,1.1);
+ if(band>0){
+  float phase=arc-1.5*pose.z;
+  if(band==2)rgb=fire*(.74+.54*abs(n.y))+.48*strip;
+  if(band==3&&fract(arc*18.33465)<.28)rgb=fire;
+  rgb+=vec3(1.,.8,.52)*pow(max(0.,cos(phase)),90.);
+ }
  color=vec4(rgb,1.);
  }`)
  gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('link')
@@ -75,24 +112,54 @@ window.showHeart=async()=>{
   gl.bindBuffer(type,gl.createBuffer());gl.bufferData(type,arr,gl.STATIC_DRAW)
   if(i<2){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,0,0)}
  }
- const angle=gl.getUniformLocation(program,'angle')
- canvas.width=canvas.height=840
- gl.viewport(0,0,840,840)
- let last=-100,visible=true,turn=0,drag
- function draw(t=0){
+ const pose=gl.getUniformLocation(program,'pose'),band=gl.getUniformLocation(program,'band')
+ const res=canvas.width=canvas.height=Math.min(1320,Math.max(680,canvas.clientWidth*2))
+ gl.viewport(0,0,res,res)
+ let last=-100,visible=true,turn=0,drag,x=0,y=0,tx=0,ty=0
+ const hero=canvas.closest('.hero')
+ let time=0,scroll=0,previous=performance.now()
+ hero.onpointermove=e=>{
+  if(e.pointerType!=='mouse')return
+  const rect=hero.getBoundingClientRect()
+  tx=(e.clientX-rect.left)/rect.width-.5;ty=(e.clientY-rect.top)/rect.height-.5
+ }
+ hero.onpointerleave=()=>{tx=ty=0}
+ function draw(t=performance.now()){
   if(dead||!visible)return
-  if(!motion.matches)frame=requestAnimationFrame(draw)
-  if(t&&t-last<40)return
+  const still=motion.matches||paused
+  if(!still)frame=requestAnimationFrame(draw)
+  if(!still&&t-last<24)return
   last=t;gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
-  gl.uniform1f(angle,turn+.15+(motion.matches?0:.36*Math.sin(t*.00055)))
+  if(!still){
+   x+=(tx-x)*.09;y+=(ty-y)*.09
+   time+=Math.min(80,t-previous)*.00055
+   scroll=Math.min(1,window.scrollY/hero.offsetHeight)
+  }
+  previous=t
+  const fixed=motion.matches||time===0
+  gl.uniform4f(pose,turn+.18+(fixed?0:x*.8+.46*Math.sin(time)+scroll*1.85-1.1*Math.exp(-time*6)),fixed?0:y*.34-scroll*.24,fixed?0:time,fixed?0:scroll)
+  gl.uniform1i(band,0)
   gl.drawElements(gl.TRIANGLES,index.length,gl.UNSIGNED_INT,0)
+  for(let i=1;i<=3;i++){
+   gl.uniform1i(band,i)
+   gl.drawArrays(gl.TRIANGLES,0,256*16*6)
+  }
   canvas.classList.add('ready')
  }
- function refresh(){cancelAnimationFrame(frame);draw()}
+ function refresh(){cancelAnimationFrame(frame);last=-100;draw()}
  canvas.onpointerdown=e=>{drag=e.clientX;canvas.setPointerCapture(e.pointerId)}
  canvas.onlostpointercapture=()=>drag=undefined
  canvas.onpointermove=e=>{if(drag!=null){turn+=(e.clientX-drag)*.012;drag=e.clientX;refresh()}}
- motion.onchange=refresh
+ const toggle=hero.querySelector('.motion')
+ toggle.hidden=motion.matches
+ toggle.textContent=paused?'Play motion':'Pause motion'
+ toggle.onclick=()=>{
+  paused=!paused
+  previous=performance.now()
+  toggle.textContent=paused?'Play motion':'Pause motion'
+  refresh()
+ }
+ motion.onchange=()=>{toggle.hidden=motion.matches;refresh()}
  observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;refresh()})
  observer.observe(canvas);draw()
  }catch{mesh=null}
