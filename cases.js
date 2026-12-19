@@ -21,6 +21,7 @@ function display(html){
  window.stopHeart?.()
  app.innerHTML=html
  window.showHeart?.()
+ window.equip?.()
  window.scrollTo(0,0)
 }
 function select(key,title,list){
@@ -67,7 +68,7 @@ function home(){
  <p>${['Get coaching prompts and immediate feedback.','Get feedback after each scored answer.','Review your answers only at the end.'][mode]} ${diff?'Make an unscored first call, weigh more diagnoses and reason through a change in the case.':'Use the findings to identify the diagnosis and explain the key clues.'}</p>
  <div class=row id=case-list><h2>${topic?topics()[topic]:levels[l]} cases</h2><small>${difficulty[diff]} · ${count} / 200 this level · ${Object.keys(done).length.toLocaleString("en-US")} / 1,000 overall</small></div><progress max=${ids.length} value=${completed} aria-label="Progress in current selection"></progress>
  <div class="row filterline"><b>${topic?completed+' / 10 completed in '+topics()[topic]:'Showing '+(startIndex+1)+'–'+(startIndex+10)+' of '+ids.length}</b>${topic?`<button onclick="changeSetting('topic',0)">Clear filter</button>`:''}</div>
- <div class=grid>${ids.slice(startIndex,startIndex+10).map((i,j)=>{const {title,story,topic:name}=cases[i],v=visit(i);return `<article><div class=tag>${topic?'Case '+(j+1):name} · ${questions(i).length} questions</div><h3>${title}</h3><small class=patient>${v.name}${v.age?' · '+v.age:''}</small><p class=history>“${v.voice}”</p>${done[i]?'<small>Last score · '+done[i]+'</small>':''}<button class=primary onclick="start(${i})">${done[i]?'Replay':'Start'} case</button><button onclick="manageVisit(${i})">Manage patient</button></article>`}).join('')}</div>
+ <div class=grid>${ids.slice(startIndex,startIndex+10).map((i,j)=>{const {title,story,topic:name}=cases[i],v=visit(i);return `<article data-case="${i}"><div class=tag>${topic?'Case '+(j+1):name} · ${questions(i).length} questions</div><h3>${title}</h3><small class=patient>${v.name}${v.age?' · '+v.age:''}</small><p class=history>“${v.voice}”</p>${done[i]?'<small>Last score · '+done[i]+'</small>':''}<button class=primary onclick="start(${i})">${done[i]?'Replay':'Start'} case</button><button onclick="manageVisit(${i})">Manage patient</button></article>`}).join('')}</div>
  ${pages>1?`<nav class=pager aria-label="Case pages"><button onclick="pageTo(${state.page-1})" ${state.page===0?'disabled':''}>Previous</button><b>Page ${state.page+1} of ${pages}</b><button onclick="pageTo(${state.page+1})" ${state.page===pages-1?'disabled':''}>Next page</button></nav>`:''}
  ${prev?'<details><summary>Previous edition · '+prev+' completed</summary><p>Earlier scores combined both difficulties. New scores are tracked separately.</p>'+Object.entries(state.previous).map(([i,v])=>'<p>'+cases[i].title+' · '+v+'</p>').join('')+'</details>':''}`)
 }
