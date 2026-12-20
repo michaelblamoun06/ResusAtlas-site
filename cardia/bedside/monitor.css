@@ -1,0 +1,38 @@
+article.sim{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:start;gap:24px;max-width:none;padding:22px}
+.station{position:sticky;top:12px;min-width:0}
+.bed{background:#070f16;border:5px solid #243440;box-shadow:0 6px 16px #10293226,inset 0 0 0 1px #455461;border-radius:17px;color:#f2f7ff;padding:12px 16px;font:600 13px/1.2 Inter,Arial;font-variant-numeric:tabular-nums}
+.bedtop,.transport,.pressure{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bedtop{color:#bbcbd7;letter-spacing:.06em;border-bottom:1px solid #243440;padding-bottom:9px}
+.bedtop strong{color:#9af3dd;text-transform:uppercase;font-size:11px}
+.bedtop time{color:white;font-size:16px}
+.traces{position:relative;background-image:linear-gradient(#63819b0d 1px,transparent 1px),linear-gradient(90deg,#63819b0d 1px,transparent 1px);background-size:16px 16px}
+#waves{width:74%;height:100%;position:absolute;left:0;top:0;pointer-events:none}
+.channel{display:flex;justify-content:space-between;align-items:start;height:clamp(72px,11vh,102px);padding-top:6px;text-align:right}
+.c0{color:#63f896}.c1{color:#50dafa}.c2{color:#ffd469}
+.bed small,.channel span{font:600 11px/1.2 Inter,Arial;color:inherit;letter-spacing:.04em}
+.channel b,.pressure b{display:block;font:600 clamp(40px,6vh,58px)/1 Inter,Arial;letter-spacing:-.055em;font-variant-numeric:tabular-nums}
+.pressure{color:#ff9197;border-block:1px solid #273743;padding:10px 0}
+.pressure b{font-size:clamp(34px,4vw,46px)}
+.trend{width:27%}#spark{display:block;width:100%;height:34px}
+.transport{padding-top:10px}.transport button,.transport select{background:#1a2c39;border:1px solid #3d5465;color:#f2f7ff;font:600 13px Inter,Arial;padding:7px 11px;border-radius:7px;margin:0;display:inline;width:auto}
+.transport label{min-width:0;flex:none;color:#b5c8d6}
+.chart{min-width:0}.sim .chart h2{font-size:24px}
+.sim .chart .tabs{margin:14px 0;gap:5px}.sim .chart .tabs button{font-size:13px;padding:9px}
+.station .finding{font-size:14px;line-height:1.4;max-height:115px;overflow:auto}
+.station .row{margin-top:13px}.station .row button{font-size:13px;padding:10px}
+.sim .pumps,.sim .tabs,.sim .vitals,.sim .bed{scroll-margin-top:15px}
+@media(max-width:900px){
+ article.sim{display:block;padding:14px;max-width:670px}
+ .station{top:0;z-index:3;background:white;padding:5px 0}
+ .station .finding{display:none}
+ .bed{padding:7px 10px;border-width:3px}.channel{height:clamp(42px,6vh,55px);padding:1px 0}
+ .channel b,.pressure b{font-size:clamp(25px,3.7vh,35px)}.pressure{padding:4px 0}.bedtop{padding-bottom:4px}
+ .bed small,.channel span{font-size:10px}.transport{padding-top:4px}.transport button,.transport select{padding:5px 8px}
+ .sim .pumps,.sim .tabs{scroll-margin-top:332px}.station .row{margin:5px 0 0;gap:4px}.station .row button{font-size:11px;padding:7px}
+ #spark{height:20px}.chart{margin-top:12px}
+}
+@media(min-width:901px){.chart>.finding{display:none}}
+@media(max-height:620px){
+ .channel{height:38px;padding:0}.channel b,.pressure b{font-size:23px}.bed small{font-size:9px}.pressure{padding:3px 0}.station .finding{max-height:55px}.transport{padding-top:4px}.bedtop{padding-bottom:4px}
+}
+@media(max-height:460px){.station{position:static}.sim .pumps,.sim .tabs{scroll-margin-top:0}}

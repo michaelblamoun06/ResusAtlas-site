@@ -1,0 +1,31 @@
+main{padding:18px 0}
+.welcome{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:20px 0 0}
+.welcome h1{font-weight:550;font-size:clamp(42px,5vw,72px);letter-spacing:-.064em}
+.welcome h1 span{color:#ff8539}
+.welcome p{color:#c4cbd0;max-width:690px;margin:8px 0}
+.welcome button{flex-shrink:0}
+main .settings{margin-top:18px;padding-top:16px}
+main .case.sim{margin-top:14px}
+.sim .views button[data-view=inside]{color:#ffae73;border-color:#ff882e}
+.sim .views button[data-view=inside][aria-pressed=true]{background:#ff852f;color:#161616}
+.anatomyBar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 8px;background:#091218;font-size:13px}
+.anatomyBar span{flex:1;min-width:135px}
+.sim .anatomyBar button{font-size:12px;padding:6px 9px}
+.anatomyBar a{color:#ffac69;text-decoration:underline}
+.immersive .viewport{height:min(43vw,max(245px,100dvh - 365px))}
+.immersive:has(.anatomyBar) .viewport{height:min(42vw,max(235px,100dvh - 422px))}
+.immersive .viewport:has(.anatomyCanvas) .changes{display:none}
+@media(max-width:900px){
+ .welcome{display:block}.welcome button{margin-top:10px}
+ .immersive .viewport,.immersive:has(.anatomyBar) .viewport{height:min(70vw,380px)}
+ .sim .views{display:grid;grid-template-columns:repeat(3,1fr)}
+ .sim .views button{padding:7px 2px}
+ .station.immersive{position:relative;top:auto}
+ .station.immersive.scrolled .viewport{height:min(68vw,370px)}
+ .station.immersive.scrolled>.row{display:flex}
+ .sim:has(.immersive) .tabs,.sim:has(.immersive) .pumps,.sim:has(.immersive) input{scroll-margin-top:15px}
+}
+@media(max-width:540px){.settings label:last-child{grid-column:1/-1}.welcome{padding-top:8px}}
+.sim .anatomyBar button[aria-pressed=true]{background:#ff903f;color:#16191a}
+.sim .anatomyBar button[aria-pressed=false]{color:#fff}
+.immersive .bay:has(.anatomyBar) .changes{display:none}

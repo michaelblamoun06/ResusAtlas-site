@@ -298,7 +298,7 @@ function circuitArt(kind){
 }
 function pathCard(p,i){return '<button class="path-card '+p.theme+'" data-tour="'+i+'"><span class="path-art">'+circuitArt(p.art)+'</span><span><h3>'+p.title+'</h3><p>'+p.desc+'</p><span class="path-meta">'+icon('flow')+p.steps.length+' steps</span></span>'+icon('chevron')+'</button>'}
 $('#pathway-cards').innerHTML=atlasPaths.slice(0,3).map(pathCard).join('');
-const pages=['explorer','sections','clinical','practical','physiology','study','index'];
+const pages=['explorer','bedside','sections','clinical','practical','physiology','study','index'];
 let studyMode='learn', clinicalMode='cases';
 function renderClinicalHub(mode, route=[]){
  clinicalMode=mode==='perfusion'?'perfusion':'cases';
