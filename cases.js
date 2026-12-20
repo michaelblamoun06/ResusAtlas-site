@@ -22,6 +22,7 @@ function display(html){
  app.innerHTML=html
  window.showHeart?.()
  window.equip?.()
+ window.roomView?.()
  window.scrollTo(0,0)
 }
 function select(key,title,list){

@@ -1,0 +1,61 @@
+.bay{overflow:hidden;border-radius:16px 16px 0 0;background:#101920}
+.viewport{display:none;position:relative;height:clamp(290px,45vh,680px);isolation:isolate}
+.viewport canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:pinch-zoom}
+.viewport canvas:active{cursor:grabbing!important}
+.glance{position:absolute;top:10px;left:10px;background:#08131de6;pointer-events:none;color:#f5f8fa;font-size:.82rem;padding:7px 11px;border-radius:8px;max-width:94%;border:1px solid #90abba55}
+.views{display:flex;padding:8px;gap:6px}
+.sim .views button{padding:9px 5px;flex:1;font-size:.81rem}
+.sim .views button[aria-pressed=true]{background:#e7f2f4;color:#111c24}
+.sim .views .wavesMode{flex:1.34}
+.station:not(.immersive) .views [data-view],.station:not(.immersive) .bayHelp{display:none}
+.station.immersive .viewport{display:block}
+.immersive>.bed{border-radius:0 0 13px 13px;padding:6px 12px}
+.immersive>.bed .bedtop{padding-bottom:4px}
+.immersive>.bed .traces{display:flex;justify-content:space-around;gap:8px;width:58%;float:left;background:none;padding-top:5px}
+.immersive>.bed #waves,.immersive>.bed .channel>span,.immersive>.bed .trend{display:none}
+.immersive>.bed .pressure{width:42%;justify-content:space-evenly;padding:5px 0 0;border:none}
+.immersive>.bed .channel{height:auto;padding:0;text-align:left}
+.immersive>.bed b{font-size:clamp(21px,2.25vw,30px)}
+.immersive>.bed .transport{clear:both;padding-top:6px}
+.bayHelp{display:block;color:#e0e7ec;font-size:12px;line-height:1.4;padding:6px 4px 1px}
+.immersive .finding{max-height:64px;margin:6px 0}
+@media(min-width:901px){
+ article.sim:has(.bay){grid-template-columns:minmax(0,1.46fr) minmax(385px,1fr);gap:18px}
+ .station.immersive{top:4px;padding:9px}
+ .immersive .viewport{height:min(44vw,max(276px,100dvh - 342px))}
+ .immersive:has(.finding) .viewport{height:min(44vw,max(260px,100dvh - 417px))}
+ .station.immersive>.row{margin-top:7px;padding-bottom:0}
+}
+@media(max-width:900px){
+ .station.immersive{position:relative;top:auto}
+ .immersive .viewport{height:min(65vw,385px)}
+ .sim:has(.immersive) .tabs,.sim:has(.immersive) .pumps,.sim:has(.immersive) input{scroll-margin-top:15px}
+ .immersive>.bed{padding:6px}
+ .immersive>.bed b{font-size:clamp(17px,5vw,25px)}
+ .immersive>.bed small{font-size:9px;letter-spacing:0}
+ .views{gap:4px;padding:6px 4px}
+ .sim .views button{font-size:.75rem;padding:10px 4px}
+ .glance{font-size:.72rem;top:5px;left:5px;padding:4px 6px}
+ .sim:has(.immersive) .chart{margin-top:16px}
+}
+@media(max-width:450px){
+ .immersive>.bed .traces{gap:3px;width:55%}
+ .immersive>.bed .pressure{width:45%;gap:3px}
+ .immersive>.bed small{font-size:8px}
+}
+@media(max-height:610px){.station.immersive{position:relative;top:auto}}
+.bayAnchor{position:absolute;pointer-events:none;height:1px}
+.sim{position:relative}
+.viewport .changes:not(:empty){position:absolute;bottom:6px;left:8px;padding:5px 8px;background:#05121cdf;color:#dcfdff;border-radius:6px;font:600 12px/1.3 Inter,Arial;pointer-events:none}
+.sim .viewport button.examAction{position:absolute;right:9px;top:9px;padding:8px 10px;font-size:13px;background:#ff903f;color:#111}
+@media(max-width:900px) and (min-height:640px){
+ .station.immersive{position:sticky;top:0}
+ .station.immersive.scrolled .viewport{height:clamp(120px,21vh,182px)}
+ .station.immersive.scrolled .bayHelp,.station.immersive.scrolled>.row{display:none}
+ .sim:has(.immersive) .tabs,.sim:has(.immersive) .pumps,.sim:has(.immersive) input{scroll-margin-top:385px}
+}
+@media(max-width:520px){
+ .sim .viewport button.examAction{top:4px;right:4px;padding:5px;font-size:11px}
+ .viewport:has(.examAction:not([hidden])) .glance{max-width:64%}
+ .viewport .changes:not(:empty){font-size:10px;bottom:3px;left:4px}
+}
